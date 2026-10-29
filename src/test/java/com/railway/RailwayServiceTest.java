@@ -17,4 +17,59 @@ class RailwayServiceTest {
     void setUp() {
         service = RailwayService.sampleData();
     }
+
+    @Test
+    void shouldThrowExceptionWhenDestinationIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.searchTrains(null, LocalTime.of(9, 30));
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenTimeIsBlank() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.searchTrains("Plovdiv", null);
+        });
+    }
+
+    @Test
+    void shouldAddTrainMatchesWhenDestinationExistsAndTrainIsAfterTheTime() {
+        // Given
+        String destination = "Plovdiv";
+        LocalTime earliestTime = LocalTime.of(9, 30);
+
+        // When
+        List<Train> matches = service.searchTrains(destination, earliestTime);
+
+        // Then
+        assertEquals(2, matches.size());
+        assertTrue(matches.stream().allMatch(train -> train.getDestination().equalsIgnoreCase(destination)
+                && !train.getDeparture().isBefore(earliestTime)));
+    }
+
+    @Test
+    void shouldNotAddTrainMatchesWhenDestinationDoesNotExist() {
+        // Given
+        String destination = "BlahBlah";
+        LocalTime earliestTime = LocalTime.of(9, 30);
+
+        // When
+        List<Train> matches = service.searchTrains(destination, earliestTime);
+
+        // Then
+        assertTrue(matches.isEmpty());
+    }
+
+    @Test
+    void shouldNotAddTrainMatchesWhenThereAreNoAvailableTrains() {
+        // Given
+        String destination = "Plovdiv";
+        LocalTime earliestTime = LocalTime.of(22, 30);
+
+        // When
+        List<Train> matches = service.searchTrains(destination, earliestTime);
+
+        // Then
+        assertTrue(matches.isEmpty());
+    }
 }
