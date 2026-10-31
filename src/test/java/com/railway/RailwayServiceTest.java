@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import static com.railway.Railcard.NONE;
+import static com.railway.Railcard.OVER_60;
 import static com.railway.TicketType.ONE_WAY;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -93,6 +94,7 @@ class RailwayServiceTest {
     }
 
     // Tests for calculatePrice()
+    // Input validation
 
     @Test
     void shouldThrowExceptionWhenTrainIsNull(){
@@ -167,6 +169,33 @@ class RailwayServiceTest {
 
         // Then
         assertEquals(0, calculatedPrice.compareTo(new BigDecimal("30.00")));
+    }
+
+    //Over 60 Card
+
+    @Test
+    void shouldThrowExceptionWhenOver60CardIsSelectedAndUserIsBelow60(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.calculatePrice(train, ONE_WAY, 59, OVER_60, false);
+        });
+    }
+    @Test
+    void shouldNotThrowExceptionWhenOver60CardIsSelectedAndUserIs60(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When & Then
+        assertDoesNotThrow(() -> {
+            service.calculatePrice(train, ONE_WAY, 60, OVER_60, false);
+        });
     }
 
 }
