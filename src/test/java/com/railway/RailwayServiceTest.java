@@ -7,6 +7,8 @@ import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.util.List;
 
+import static com.railway.Railcard.NONE;
+import static com.railway.TicketType.ONE_WAY;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RailwayServiceTest {
@@ -16,7 +18,12 @@ class RailwayServiceTest {
     @BeforeEach
     void setUp() {
         service = RailwayService.sampleData();
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
     }
+
+    // Tests for searchTrains()
 
     @Test
     void shouldThrowExceptionWhenDestinationIsNull() {
@@ -84,4 +91,82 @@ class RailwayServiceTest {
         // Then
         assertTrue(matches.isEmpty());
     }
+
+    // Tests for calculatePrice()
+
+    @Test
+    void shouldThrowExceptionWhenTrainIsNull(){
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.calculatePrice(null, ONE_WAY, 33, NONE, false);
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenTypeIsNull(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.calculatePrice(train, null, 33, NONE, false);
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCardIsNull(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.calculatePrice(train, ONE_WAY, 33, null, false);
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenAgeIsLessThanZero(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.calculatePrice(train, ONE_WAY, -5, NONE, false);
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenAgeIsOverThan120(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.calculatePrice(train, ONE_WAY, 121, NONE, false);
+        });
+    }
+
+    @Test
+    void shouldNotThrowExceptionWhenAgeIs120(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 120, NONE, false)
+        );
+
+        // Then
+        assertEquals(0, calculatedPrice.compareTo(new BigDecimal("30.00")));
+    }
+
 }
