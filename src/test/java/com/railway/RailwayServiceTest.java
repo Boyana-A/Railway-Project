@@ -36,21 +36,21 @@ class RailwayServiceTest {
         @Nested
         class InputValidationTests {
             @Test
-            void shouldThrowExceptionWhenDestinationIsNull() {
+            void shouldRejectNullDestination() {
                 assertThrows(IllegalArgumentException.class, () ->
                         service.searchTrains(null, LocalTime.of(9, 30))
                 );
             }
 
             @Test
-            void shouldThrowExceptionWhenTimeIsBlank() {
+            void shouldRejectNullDepartureTime() {
                 assertThrows(IllegalArgumentException.class, () ->
                         service.searchTrains("Plovdiv", null)
                 );
             }
 
             @Test
-            void shouldThrowExceptionWhenDestinationIsBlank() {
+            void shouldRejectBlankDestination() {
                 // Given
                 String destination = "   ";
                 LocalTime earliestTime = LocalTime.of(9, 30);
@@ -65,7 +65,7 @@ class RailwayServiceTest {
         @Nested
         class SearchResultsTests {
             @Test
-            void shouldAddTrainMatchesWhenDestinationExistsAndTrainIsAfterTheTime() {
+            void shouldReturnMatchingTrainsAfterEarliestTime() {
                 // Given
                 String destination = "Plovdiv";
                 LocalTime earliestTime = LocalTime.of(9, 30);
@@ -80,7 +80,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldNotAddTrainMatchesWhenDestinationDoesNotExist() {
+            void shouldNotReturnMatchingTrainsWhenDestinationDoesNotExist() {
                 // Given
                 String destination = "BlahBlah";
                 LocalTime earliestTime = LocalTime.of(9, 30);
@@ -93,7 +93,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldNotAddTrainMatchesWhenThereAreNoAvailableTrains() {
+            void shouldNotReturnMatchingTrainsWhenThereAreNoAvailableTrains() {
                 // Given
                 String destination = "Plovdiv";
                 LocalTime earliestTime = LocalTime.of(22, 30);
@@ -112,14 +112,14 @@ class RailwayServiceTest {
         @Nested
         class InputValidationTests {
             @Test
-            void shouldThrowExceptionWhenTrainIsNull() {
+            void shouldRejectNullTrain() {
                 assertThrows(IllegalArgumentException.class, () ->
                         service.calculatePrice(null, ONE_WAY, 33, NONE, false)
                 );
             }
 
             @Test
-            void shouldThrowExceptionWhenTypeIsNull() {
+            void shouldRejectNullType() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -130,7 +130,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldThrowExceptionWhenCardIsNull() {
+            void shouldRejectNullCard() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -141,7 +141,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldThrowExceptionWhenAgeIsLessThanZero() {
+            void shouldRejectAgeLesThan0() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -152,7 +152,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldThrowExceptionWhenAgeIsOverThan120() {
+            void shouldRejectAgeAbove120() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -163,7 +163,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldNotThrowExceptionWhenAgeIs120() {
+            void shouldAcceptMaximumAgeOf120() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -180,7 +180,7 @@ class RailwayServiceTest {
         @Nested
         class TicketTypeTests {
             @Test
-            void shouldThrowExceptionWhenOver60CardIsSelectedAndUserIsBelow60() {
+            void shouldRejectOver60CardWhenUserIsBelow60() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -191,7 +191,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldNotThrowExceptionWhenOver60CardIsSelectedAndUserIs60() {
+            void shouldApplySeniorRailcardDiscount() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -202,7 +202,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldDoubleThePriceWhenItIsARoundTrip() {
+            void shouldDoubleThePriceForRoundTrip() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -219,7 +219,7 @@ class RailwayServiceTest {
         @Nested
         class TimeBasedPricingTests {
             @Test
-            void shouldLowerPriceDuringSaverTimes() {
+            void shouldApplySaverDiscountDuringOffPeakHours() {
                 // Given
                 Train train = createTrain(9, 30);
 
@@ -233,7 +233,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldNotLowerPriceDuringRushHour() {
+            void shouldNotLowerPriceDuringRushHours() {
                 // Given
                 Train train = createTrain(16, 30);
 
@@ -247,7 +247,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldLowerPriceDuringSaverEvening() {
+            void shouldApplyDiscountDuringSaverEvening() {
                 // Given
                 Train train = createTrain(19, 31);
 
@@ -264,7 +264,7 @@ class RailwayServiceTest {
         @Nested
         class RailcardDiscountTests {
             @Test
-            void shouldLowerPricesForUsersOver60() {
+            void shouldApplySeniorRailcardDiscount() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -278,7 +278,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldLowerPricesForFamilyWithChild() {
+            void shouldApplyFamilyDiscountWhenTravellingWithChild() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -292,7 +292,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldNotLowerPricesForFamilyWithoutAChild() {
+            void shouldNotApplyFamilyDiscountWhenTravellingWithChild() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -306,7 +306,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldLowerPricesForNotSelectingFamilyWhileHavingAChild() {
+            void shouldApplyChildDiscountWithoutFamilyCard() {
                 // Given
                 Train train = createTrain(8, 30);
 
@@ -324,13 +324,13 @@ class RailwayServiceTest {
     @Nested
     class BookTicketTests {
         @Test
-        void shouldThrowExceptionWhenTrainDoesNotExist() {
+        void shouldRejectWhenTrainIsNull() {
             assertThrows(IllegalArgumentException.class, () ->
                     service.bookTicket(null, ONE_WAY, 40, NONE, false));
         }
 
         @Test
-        void shouldNotThrowExceptionWhenTrainExists() {
+        void shouldAcceptWhenTrainExists() {
             // Given
             Train train = createTrain(8, 30);
 
