@@ -1,5 +1,7 @@
 package com.railway;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Nested;
@@ -218,46 +220,36 @@ class RailwayServiceTest {
 
         @Nested
         class TimeBasedPricingTests {
-            @Test
-            void shouldApplySaverDiscountDuringOffPeakHours() {
-                // Given
-                Train train = createTrain(9, 30);
+            @ParameterizedTest
+            @CsvSource({
+                    "08:30, 30.00",
+                    "09:29, 30.00",
+                    "09:30, 28.50",
+                    "15:59, 28.50",
+                    "16:00, 30.00",
+                    "19:29, 30.00",
+                    "19:30, 28.50",
+                    "20:00, 28.50"
+            })
+            void shouldCalculateCorrectPriceBasedOnDepartureTime(
+                    String departureTime, String expectedPrice) {
 
-                // When
-                BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 30, NONE, false)
+                // Given
+                LocalTime time = LocalTime.parse(departureTime);
+                Train train = createTrain(
+                        time.getHour(), time.getMinute()
                 );
 
-                //Then
-                assertEquals(new BigDecimal("28.50"), calculatedPrice);
-            }
-
-            @Test
-            void shouldNotLowerPriceDuringRushHours() {
-                // Given
-                Train train = createTrain(16, 30);
-
                 // When
-                BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 30, NONE, false)
+                BigDecimal calculatedPrice = service.calculatePrice(
+                        train, ONE_WAY, 30, NONE, false
                 );
 
-                //Then
-                assertEquals(new BigDecimal("30.00"), calculatedPrice);
-            }
-
-            @Test
-            void shouldApplyDiscountDuringSaverEvening() {
-                // Given
-                Train train = createTrain(19, 31);
-
-                // When
-                BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 30, NONE, false)
+                // Then
+                assertEquals(
+                        new BigDecimal(expectedPrice),
+                        calculatedPrice
                 );
-
-                //Then
-                assertEquals(new BigDecimal("28.50"), calculatedPrice);
             }
         }
 
@@ -292,7 +284,7 @@ class RailwayServiceTest {
             }
 
             @Test
-            void shouldNotApplyFamilyDiscountWhenTravellingWithChild() {
+            void shouldNotApplyFamilyDiscountWithoutChild() {
                 // Given
                 Train train = createTrain(8, 30);
 
