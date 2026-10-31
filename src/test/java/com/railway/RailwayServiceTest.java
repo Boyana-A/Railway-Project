@@ -328,4 +328,25 @@ class RailwayServiceTest {
         //Then
         assertEquals(new BigDecimal("27.00"), calculatedPrice);
     }
+
+    // Book Ticket Tests
+
+    @Test
+    void shouldThrowExceptionWhenTrainDoesNotExist(){
+        assertThrows(IllegalArgumentException.class, () ->
+                service.bookTicket(null, ONE_WAY, 40, NONE, false));
+    }
+
+    @Test
+    void shouldNotThrowExceptionWhenTrainExists(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When & Then
+        assertDoesNotThrow(() -> {
+            service.bookTicket(train, ONE_WAY, 40, NONE, false);
+        });
+    }
 }
