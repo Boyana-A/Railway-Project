@@ -10,6 +10,7 @@ import java.util.List;
 import static com.railway.Railcard.NONE;
 import static com.railway.Railcard.OVER_60;
 import static com.railway.TicketType.ONE_WAY;
+import static com.railway.TicketType.ROUND_TRIP;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RailwayServiceTest {
@@ -195,5 +196,24 @@ class RailwayServiceTest {
             service.calculatePrice(train, ONE_WAY, 60, OVER_60, false);
         });
     }
+
+    // Round Trip Tests
+
+    @Test
+    void shouldDoubleThePriceWhenItIsARoundTrip(){
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ROUND_TRIP, 30, NONE, false)
+        );
+
+        // Then
+        assertEquals(0, calculatedPrice.compareTo(new BigDecimal("60.00")));
+    }
+
 
 }
