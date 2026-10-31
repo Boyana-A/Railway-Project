@@ -19,25 +19,22 @@ class RailwayServiceTest {
     @BeforeEach
     void setUp() {
         service = RailwayService.sampleData();
-        Train train = new Train(
-                "T101", "Plovdiv", LocalTime.of(8, 30), 150
-        );
     }
 
     // Tests for searchTrains()
 
     @Test
     void shouldThrowExceptionWhenDestinationIsNull() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.searchTrains(null, LocalTime.of(9, 30));
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.searchTrains(null, LocalTime.of(9, 30))
+        );
     }
 
     @Test
     void shouldThrowExceptionWhenTimeIsBlank() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.searchTrains("Plovdiv", null);
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.searchTrains("Plovdiv", null)
+        );
     }
 
     @Test
@@ -75,9 +72,9 @@ class RailwayServiceTest {
         LocalTime earliestTime = LocalTime.of(9, 30);
 
         // When & Then
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.searchTrains(destination, earliestTime);
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.searchTrains(destination, earliestTime)
+        );
     }
 
     @Test
@@ -97,66 +94,66 @@ class RailwayServiceTest {
     // Input validation
 
     @Test
-    void shouldThrowExceptionWhenTrainIsNull(){
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.calculatePrice(null, ONE_WAY, 33, NONE, false);
-        });
+    void shouldThrowExceptionWhenTrainIsNull() {
+        assertThrows(IllegalArgumentException.class, () ->
+                service.calculatePrice(null, ONE_WAY, 33, NONE, false)
+        );
     }
 
     @Test
-    void shouldThrowExceptionWhenTypeIsNull(){
+    void shouldThrowExceptionWhenTypeIsNull() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
         );
 
         // When & Then
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.calculatePrice(train, null, 33, NONE, false);
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.calculatePrice(train, null, 33, NONE, false)
+        );
     }
 
     @Test
-    void shouldThrowExceptionWhenCardIsNull(){
+    void shouldThrowExceptionWhenCardIsNull() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
         );
 
         // When & Then
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.calculatePrice(train, ONE_WAY, 33, null, false);
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.calculatePrice(train, ONE_WAY, 33, null, false)
+        );
     }
 
     @Test
-    void shouldThrowExceptionWhenAgeIsLessThanZero(){
+    void shouldThrowExceptionWhenAgeIsLessThanZero() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
         );
 
         // When & Then
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.calculatePrice(train, ONE_WAY, -5, NONE, false);
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.calculatePrice(train, ONE_WAY, -5, NONE, false)
+        );
     }
 
     @Test
-    void shouldThrowExceptionWhenAgeIsOverThan120(){
+    void shouldThrowExceptionWhenAgeIsOverThan120() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
         );
 
         // When & Then
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.calculatePrice(train, ONE_WAY, 121, NONE, false);
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.calculatePrice(train, ONE_WAY, 121, NONE, false)
+        );
     }
 
     @Test
-    void shouldNotThrowExceptionWhenAgeIs120(){
+    void shouldNotThrowExceptionWhenAgeIs120() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
@@ -174,19 +171,20 @@ class RailwayServiceTest {
     //Over 60 Card
 
     @Test
-    void shouldThrowExceptionWhenOver60CardIsSelectedAndUserIsBelow60(){
+    void shouldThrowExceptionWhenOver60CardIsSelectedAndUserIsBelow60() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
         );
 
         // When & Then
-        assertThrows(IllegalArgumentException.class, () -> {
-            service.calculatePrice(train, ONE_WAY, 59, OVER_60, false);
-        });
+        assertThrows(IllegalArgumentException.class, () ->
+                service.calculatePrice(train, ONE_WAY, 59, OVER_60, false)
+        );
     }
+
     @Test
-    void shouldNotThrowExceptionWhenOver60CardIsSelectedAndUserIs60(){
+    void shouldNotThrowExceptionWhenOver60CardIsSelectedAndUserIs60() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
