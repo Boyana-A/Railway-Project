@@ -61,6 +61,18 @@ class RailwayServiceTest {
     }
 
     @Test
+    void shouldThrowExceptionWhenDestinationIsBlank() {
+        // Given
+        String destination = "   ";
+        LocalTime earliestTime = LocalTime.of(9, 30);
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.searchTrains(destination, earliestTime);
+        });
+    }
+
+    @Test
     void shouldNotAddTrainMatchesWhenThereAreNoAvailableTrains() {
         // Given
         String destination = "Plovdiv";
