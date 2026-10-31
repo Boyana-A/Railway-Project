@@ -17,6 +17,15 @@ class RailwayServiceTest {
 
     private RailwayService service;
 
+    private Train createTrain(int hour, int minute) {
+        return new Train(
+                "t101",
+                "plovdiv",
+                LocalTime.of(hour, minute),
+                150
+        );
+    }
+
     @BeforeEach
     void setUp() {
         service = RailwayService.sampleData();
@@ -112,9 +121,7 @@ class RailwayServiceTest {
             @Test
             void shouldThrowExceptionWhenTypeIsNull() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
@@ -125,9 +132,7 @@ class RailwayServiceTest {
             @Test
             void shouldThrowExceptionWhenCardIsNull() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
@@ -138,9 +143,7 @@ class RailwayServiceTest {
             @Test
             void shouldThrowExceptionWhenAgeIsLessThanZero() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
@@ -151,9 +154,7 @@ class RailwayServiceTest {
             @Test
             void shouldThrowExceptionWhenAgeIsOverThan120() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
@@ -164,9 +165,7 @@ class RailwayServiceTest {
             @Test
             void shouldNotThrowExceptionWhenAgeIs120() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -183,9 +182,7 @@ class RailwayServiceTest {
             @Test
             void shouldThrowExceptionWhenOver60CardIsSelectedAndUserIsBelow60() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
@@ -196,9 +193,7 @@ class RailwayServiceTest {
             @Test
             void shouldNotThrowExceptionWhenOver60CardIsSelectedAndUserIs60() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When & Then
                 assertDoesNotThrow(() -> {
@@ -209,9 +204,7 @@ class RailwayServiceTest {
             @Test
             void shouldDoubleThePriceWhenItIsARoundTrip() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -228,9 +221,7 @@ class RailwayServiceTest {
             @Test
             void shouldLowerPriceDuringSaverTimes() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(9, 30), 150
-                );
+                Train train = createTrain(9, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -244,9 +235,7 @@ class RailwayServiceTest {
             @Test
             void shouldNotLowerPriceDuringRushHour() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(16, 30), 150
-                );
+                Train train = createTrain(16, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -260,9 +249,7 @@ class RailwayServiceTest {
             @Test
             void shouldLowerPriceDuringSaverEvening() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(19, 31), 150
-                );
+                Train train = createTrain(19, 31);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -279,9 +266,7 @@ class RailwayServiceTest {
             @Test
             void shouldLowerPricesForUsersOver60() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -295,9 +280,7 @@ class RailwayServiceTest {
             @Test
             void shouldLowerPricesForFamilyWithChild() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -311,9 +294,7 @@ class RailwayServiceTest {
             @Test
             void shouldNotLowerPricesForFamilyWithoutAChild() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -327,9 +308,7 @@ class RailwayServiceTest {
             @Test
             void shouldLowerPricesForNotSelectingFamilyWhileHavingAChild() {
                 // Given
-                Train train = new Train(
-                        "T101", "Plovdiv", LocalTime.of(8, 30), 150
-                );
+                Train train = createTrain(8, 30);
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
@@ -353,9 +332,7 @@ class RailwayServiceTest {
         @Test
         void shouldNotThrowExceptionWhenTrainExists() {
             // Given
-            Train train = new Train(
-                    "T101", "Plovdiv", LocalTime.of(8, 30), 150
-            );
+            Train train = createTrain(8, 30);
 
             // When & Then
             assertDoesNotThrow(() -> {
