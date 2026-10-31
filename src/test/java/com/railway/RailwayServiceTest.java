@@ -7,8 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.util.List;
 
-import static com.railway.Railcard.NONE;
-import static com.railway.Railcard.OVER_60;
+import static com.railway.Railcard.*;
 import static com.railway.TicketType.ONE_WAY;
 import static com.railway.TicketType.ROUND_TRIP;
 import static org.junit.jupiter.api.Assertions.*;
@@ -263,5 +262,70 @@ class RailwayServiceTest {
 
         //Then
         assertEquals(new BigDecimal("28.50"), calculatedPrice);
+    }
+
+    // Railcard Tests
+
+    @Test
+    void shouldLowerPricesForUsersOver60() {
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 65, OVER_60, false)
+        );
+
+        //Then
+        assertEquals(new BigDecimal("19.80"), calculatedPrice);
+    }
+    @Test
+    void shouldLowerPricesForFamilyWithChild() {
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 40, FAMILY, true)
+        );
+
+        //Then
+        assertEquals(new BigDecimal("15.00"), calculatedPrice);
+    }
+
+    @Test
+    void shouldNotLowerPricesForFamilyWithoutAChild() {
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 40, FAMILY, false)
+        );
+
+        //Then
+        assertEquals(new BigDecimal("30.00"), calculatedPrice);
+    }
+
+    @Test
+    void shouldLowerPricesForNotSelectingFamilyWhileHavingAChild() {
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(8, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 40, NONE, true)
+        );
+
+        //Then
+        assertEquals(new BigDecimal("27.00"), calculatedPrice);
     }
 }
