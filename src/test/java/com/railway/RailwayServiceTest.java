@@ -200,7 +200,7 @@ class RailwayServiceTest {
     // Round Trip Tests
 
     @Test
-    void shouldDoubleThePriceWhenItIsARoundTrip(){
+    void shouldDoubleThePriceWhenItIsARoundTrip() {
         // Given
         Train train = new Train(
                 "T101", "Plovdiv", LocalTime.of(8, 30), 150
@@ -215,5 +215,53 @@ class RailwayServiceTest {
         assertEquals(0, calculatedPrice.compareTo(new BigDecimal("60.00")));
     }
 
+    // Saver Tests
 
+    @Test
+    void shouldLowerPriceDuringSaverTimes() {
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(9, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 30, NONE, false)
+        );
+
+        //Then
+        assertEquals(new BigDecimal("28.50"), calculatedPrice);
+    }
+
+    @Test
+    void shouldNotLowerPriceDuringRushHour() {
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(16, 30), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 30, NONE, false)
+        );
+
+        //Then
+        assertEquals(new BigDecimal("30.00"), calculatedPrice);
+    }
+
+    @Test
+    void shouldLowerPriceDuringSaverEvening() {
+        // Given
+        Train train = new Train(
+                "T101", "Plovdiv", LocalTime.of(19, 31), 150
+        );
+
+        // When
+        BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                service.calculatePrice(train, ONE_WAY, 30, NONE, false)
+        );
+
+        //Then
+        assertEquals(new BigDecimal("28.50"), calculatedPrice);
+    }
 }
