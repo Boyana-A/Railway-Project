@@ -45,5 +45,34 @@ public class CustomerService {
     public List<CustomerProfile> viewCustomers() {
         return new ArrayList<>(customers.values());
     }
+
+    public CustomerProfile editCustomer(String id,
+                                        String firstName,
+                                        String lastName,
+                                        String email,
+                                        String phoneNumber) {
+
+        CustomerProfile existingCustomer = viewCustomer(id);
+
+        validateCustomer(
+                firstName,
+                lastName,
+                email,
+                phoneNumber,
+                existingCustomer.getDateOfBirth()
+        );
+
+        CustomerProfile updatedCustomer = new CustomerProfile(
+                existingCustomer.getId(),
+                firstName,
+                lastName,
+                email,
+                phoneNumber,
+                existingCustomer.getDateOfBirth()
+        );
+
+        customers.put(id, updatedCustomer);
+        return updatedCustomer;
+    }
 }
 
