@@ -21,6 +21,10 @@ public class RailwayService {
     private final static BigDecimal FAMILY_DISCOUNT = new BigDecimal("0.50");
     private final static BigDecimal CHILD_DISCOUNT = new BigDecimal("0.90");
 
+    private static final int ROUND_TRIP_FACTOR = 2;
+    private static final int PRICE_SCALE = 2;
+    private static final int BOOKING_REFERENCE_LENGTH = 8;
+
     private final List<Train> trains;
 
     public RailwayService(List<Train> trains) {
@@ -62,7 +66,7 @@ public class RailwayService {
         }
         BigDecimal price = PRICE_PER_KM.multiply(BigDecimal.valueOf(train.getDistanceKm()));
         if (type == TicketType.ROUND_TRIP) {
-            price = price.multiply(new BigDecimal("2"));
+            price = price.multiply(BigDecimal.valueOf(ROUND_TRIP_FACTOR));
         }
         LocalTime time = train.getDeparture();
         if ((!time.isBefore(SAVER_START) && time.isBefore(RUSH_START))
@@ -76,7 +80,7 @@ public class RailwayService {
         } else if (travellingWithChild) {
             price = price.multiply(CHILD_DISCOUNT);
         }
-        return price.setScale(2, RoundingMode.HALF_UP);
+        return price.setScale(PRICE_SCALE, RoundingMode.HALF_UP);
     }
 
     public Booking bookTicket(Train train, TicketType type, int age,
@@ -85,7 +89,7 @@ public class RailwayService {
             throw new IllegalArgumentException("Select a train first");
         }
         BigDecimal price = calculatePrice(train, type, age, card, travellingWithChild);
-        String reference = "RB-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        String reference = "RB-" + UUID.randomUUID().toString().substring(0, BOOKING_REFERENCE_LENGTH).toUpperCase();
         return new Booking(reference, train, type, price);
     }
 }
