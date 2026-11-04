@@ -1,5 +1,6 @@
 package com.railway;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -19,11 +20,30 @@ public class ReservationService {
         return booking;
     }
 
-    public Booking viewReservation(String reference){
+    public Booking viewReservation(String reference) {
         Booking booking = reservations.get(reference);
-        if(booking == null){
+        if (booking == null) {
             throw new IllegalArgumentException("Reservation not found: " + reference);
         }
         return booking;
+    }
+
+    private Booking requireActiveReservation(String reference) {
+        Booking booking = viewReservation(reference);
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new IllegalStateException("Reservation is already cancelled");
+        }
+        return booking;
+    }
+
+    public Booking editReservation(String reference, Train newTrain, TicketType newType,
+                                   int age, Railcard card, boolean travellingWithChild) {
+        Booking oldBooking = requireActiveReservation(reference);
+        BigDecimal newPrice = railwayService.calculatePrice(
+                newTrain, newType, age, card, travellingWithChild);
+        Booking updated = new Booking(oldBooking.getReference(), newTrain, newType,
+                newPrice, BookingStatus.ACTIVE);
+        reservations.put(reference, updated);
+        return updated;
     }
 }
