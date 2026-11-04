@@ -91,6 +91,6 @@ public class RailwayService {
         }
         BigDecimal price = calculatePrice(train, type, age, card, travellingWithChild);
         String reference = "RB-" + UUID.randomUUID().toString().substring(0, BOOKING_REFERENCE_LENGTH).toUpperCase();
-        return new Booking(reference, train, type, price);
+        return new Booking(reference, train, type, price, BookingStatus.ACTIVE);
     }
 }
