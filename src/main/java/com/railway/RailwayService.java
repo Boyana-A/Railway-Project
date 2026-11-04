@@ -16,10 +16,10 @@ public class RailwayService {
     // Constants
     private final static int MAX_AGE = 120;
     private final static int SENIOR_AGE = 60;
-    private final static double SAVER_DISCOUNT = 0.95;
-    private final static double SENIOR_DISCOUNT = 0.66;
-    private final static double FAMILY_DISCOUNT = 0.50;
-    private final static double CHILD_DISCOUNT = 0.90;
+    private final static BigDecimal SAVER_DISCOUNT = new BigDecimal("0.95");
+    private final static BigDecimal SENIOR_DISCOUNT = new BigDecimal("0.66");
+    private final static BigDecimal FAMILY_DISCOUNT = new BigDecimal("0.50");
+    private final static BigDecimal CHILD_DISCOUNT = new BigDecimal("0.90");
 
     private final List<Train> trains;
 
@@ -67,14 +67,14 @@ public class RailwayService {
         LocalTime time = train.getDeparture();
         if ((!time.isBefore(SAVER_START) && time.isBefore(RUSH_START))
                 || !time.isBefore(SAVER_EVENING)) {
-            price = price.multiply(new BigDecimal(SAVER_DISCOUNT));
+            price = price.multiply(SAVER_DISCOUNT);
         }
         if (card == Railcard.OVER_60) {
-            price = price.multiply(new BigDecimal(SENIOR_DISCOUNT));
+            price = price.multiply(SENIOR_DISCOUNT);
         } else if (card == Railcard.FAMILY && travellingWithChild) {
-            price = price.multiply(new BigDecimal(FAMILY_DISCOUNT));
+            price = price.multiply(FAMILY_DISCOUNT);
         } else if (travellingWithChild) {
-            price = price.multiply(new BigDecimal(CHILD_DISCOUNT));
+            price = price.multiply(CHILD_DISCOUNT);
         }
         return price.setScale(2, RoundingMode.HALF_UP);
     }
