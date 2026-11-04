@@ -18,4 +18,12 @@ public class ReservationService {
         reservations.put(booking.getReference(), booking);
         return booking;
     }
+
+    public Booking viewReservation(String reference){
+        Booking booking = reservations.get(reference);
+        if(booking == null){
+            throw new IllegalArgumentException("Reservation not found: " + reference);
+        }
+        return booking;
+    }
 }
