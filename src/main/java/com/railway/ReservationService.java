@@ -41,6 +41,17 @@ public class ReservationService {
         return booking;
     }
 
+    public Booking modifyReservation(String reference, Train newTrain, TicketType newType,
+                                   int age, Railcard card, boolean travellingWithChild) {
+        Booking oldBooking = requireActiveReservation(reference);
+        BigDecimal newPrice = railwayService.calculatePrice(
+                newTrain, newType, age, card, travellingWithChild);
+        Booking updated = new Booking(oldBooking.getReference(), newTrain, newType,
+                newPrice, BookingStatus.ACTIVE);
+        reservations.put(reference, updated);
+        return updated;
+    }
+
     public Booking cancelReservation(String reference) {
         Booking oldBooking = requireActiveReservation(reference);
         Booking cancelled = new Booking(oldBooking.getReference(), oldBooking.getTrain(),
