@@ -14,6 +14,7 @@ public class RailwayService {
     private static final BigDecimal PRICE_PER_KM = new BigDecimal("0.20"); // demo assumption
 
     // Constants
+    private final static int MIN_AGE = 0;
     private final static int MAX_AGE = 120;
     private final static int SENIOR_AGE = 60;
     private final static BigDecimal SAVER_DISCOUNT = new BigDecimal("0.95");
@@ -58,7 +59,7 @@ public class RailwayService {
 
     public BigDecimal calculatePrice(Train train, TicketType type, int age,
                                      Railcard card, boolean travellingWithChild) {
-        if (train == null || type == null || card == null || age < 0 || age > MAX_AGE) {
+        if (train == null || type == null || card == null || age < MIN_AGE || age > MAX_AGE) {
             throw new IllegalArgumentException("Invalid pricing input");
         }
         if (card == Railcard.OVER_60 && age < SENIOR_AGE) {
