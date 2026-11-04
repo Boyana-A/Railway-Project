@@ -2,6 +2,7 @@ package com.railway;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -28,11 +29,23 @@ public class ReservationService {
         return booking;
     }
 
+    public List<Booking> viewReservations() {
+        return List.copyOf(reservations.values());
+    }
+
     private Booking requireActiveReservation(String reference) {
         Booking booking = viewReservation(reference);
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             throw new IllegalStateException("Reservation is already cancelled");
         }
         return booking;
+    }
+
+    public Booking cancelReservation(String reference) {
+        Booking oldBooking = requireActiveReservation(reference);
+        Booking cancelled = new Booking(oldBooking.getReference(), oldBooking.getTrain(),
+                oldBooking.getTicketType(), oldBooking.getPrice(), BookingStatus.CANCELLED);
+        reservations.put(reference, cancelled);
+        return cancelled;
     }
 }
