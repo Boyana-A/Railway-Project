@@ -1,7 +1,9 @@
 package com.railway;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -30,6 +32,18 @@ public class CustomerService {
                 id, firstName, lastName, email, phoneNumber, dateOfBirth);
         customers.put(id, customer);
         return customer;
+    }
+
+    public CustomerProfile viewCustomer(String id) {
+        CustomerProfile customer = customers.get(id);
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer not found");
+        }
+        return customer;
+    }
+
+    public List<CustomerProfile> viewCustomers() {
+        return new ArrayList<>(customers.values());
     }
 }
 
