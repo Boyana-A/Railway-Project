@@ -12,6 +12,15 @@ public class RailwayService {
     private static final LocalTime RUSH_START = LocalTime.of(16, 0);
     private static final LocalTime SAVER_EVENING = LocalTime.of(19, 30);
     private static final BigDecimal PRICE_PER_KM = new BigDecimal("0.20"); // demo assumption
+
+    // Constants
+    private final static int MAX_AGE = 120;
+    private final static int SENIOR_AGE = 60;
+    private final static double SAVER_DISCOUNT = 0.95;
+    private final static double SENIOR_DISCOUNT = 0.66;
+    private final static double FAMILY_DISCOUNT = 0.50;
+    private final static double CHILD_DISCOUNT = 0.90;
+
     private final List<Train> trains;
 
     public RailwayService(List<Train> trains) {
@@ -45,10 +54,10 @@ public class RailwayService {
 
     public BigDecimal calculatePrice(Train train, TicketType type, int age,
                                      Railcard card, boolean travellingWithChild) {
-        if (train == null || type == null || card == null || age < 0 || age > 120) {
+        if (train == null || type == null || card == null || age < 0 || age > MAX_AGE) {
             throw new IllegalArgumentException("Invalid pricing input");
         }
-        if (card == Railcard.OVER_60 && age < 60) {
+        if (card == Railcard.OVER_60 && age < SENIOR_AGE) {
             throw new IllegalArgumentException("Over-60 card requires age 60 or above");
         }
         BigDecimal price = PRICE_PER_KM.multiply(BigDecimal.valueOf(train.getDistanceKm()));
@@ -58,14 +67,14 @@ public class RailwayService {
         LocalTime time = train.getDeparture();
         if ((!time.isBefore(SAVER_START) && time.isBefore(RUSH_START))
                 || !time.isBefore(SAVER_EVENING)) {
-            price = price.multiply(new BigDecimal("0.95"));
+            price = price.multiply(new BigDecimal(SAVER_DISCOUNT));
         }
         if (card == Railcard.OVER_60) {
-            price = price.multiply(new BigDecimal("0.66"));
+            price = price.multiply(new BigDecimal(SENIOR_DISCOUNT));
         } else if (card == Railcard.FAMILY && travellingWithChild) {
-            price = price.multiply(new BigDecimal("0.50"));
+            price = price.multiply(new BigDecimal(FAMILY_DISCOUNT));
         } else if (travellingWithChild) {
-            price = price.multiply(new BigDecimal("0.90"));
+            price = price.multiply(new BigDecimal(CHILD_DISCOUNT));
         }
         return price.setScale(2, RoundingMode.HALF_UP);
     }
