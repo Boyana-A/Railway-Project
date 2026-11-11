@@ -2,7 +2,7 @@ package com.railway;
 
 import java.time.LocalTime;
 
-public class Train {
+public final class Train {
     private final String id;
     private final String destination;
     private final LocalTime departure;
