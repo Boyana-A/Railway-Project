@@ -401,5 +401,18 @@ class RailwayServiceTest {
                 );
             }
         }
+
+        @Test
+        void shouldReturnListOfTrains() {
+            // Given
+            List<String> expectedTrainIds = List.of("T101", "T102", "T103", "T201", "T202", "T301");
+
+            // When
+            List<Train> trains = service.getTrains();
+
+            // Then
+            assertEquals(expectedTrainIds, trains.stream().map(Train::getId).toList());
+            assertThrows(UnsupportedOperationException.class, trains::clear);
+        }
     }
 }
