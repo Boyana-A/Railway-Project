@@ -1,6 +1,12 @@
 package com.railway;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -8,7 +14,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 
 public class PromotionServiceTest {
-    private static final LocalDate TODAY = LocalDate.of(2026, 11, 11);
+    private static final LocalDate TODAY = LocalDate.of(1990, 1, 15);
     private static final Clock FIXED_CLOCK =
             Clock.fixed(Instant.parse("2025-01-15T12:00:00Z"), ZoneOffset.UTC);
 
@@ -26,5 +32,26 @@ public class PromotionServiceTest {
     private CustomerProfile addCustomer(LocalDate dateOfBirth) {
         return customerService.addCustomer(
                 "Jane", "Doe", "jane.doe@example.com", "1234567890", dateOfBirth);
+    }
+
+    @Nested
+    class NewsletterTests {
+        @Test
+        void shouldSetCustomerIdToSubscribed() {
+            assertDoesNotThrow(() ->
+                    promotionService.setNewsletterSubscribed(customer.getId(), true));
+
+            assertTrue(promotionService.isNewsletterSubscribed(customer.getId()));
+        }
+
+        @Test
+        void shouldRemoveCustomerIdFromSubscribed() {
+            promotionService.setNewsletterSubscribed(customer.getId(), true);
+
+            assertDoesNotThrow(() ->
+                    promotionService.setNewsletterSubscribed(customer.getId(), false));
+
+            assertFalse(promotionService.isNewsletterSubscribed(customer.getId()));
+        }
     }
 }
