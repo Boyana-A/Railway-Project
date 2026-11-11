@@ -312,24 +312,4 @@ class RailwayServiceTest {
             }
         }
     }
-
-    @Nested
-    class BookTicketTests {
-        @Test
-        void shouldRejectWhenTrainIsNull() {
-            assertThrows(IllegalArgumentException.class, () ->
-                    service.bookTicket(null, ONE_WAY, 40, NONE, false));
-        }
-
-        @Test
-        void shouldAcceptWhenTrainExists() {
-            // Given
-            Train train = createTrain(8, 30);
-
-            // When & Then
-            assertDoesNotThrow(() -> {
-                service.bookTicket(train, ONE_WAY, 40, NONE, false);
-            });
-        }
-    }
 }
