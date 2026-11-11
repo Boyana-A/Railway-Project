@@ -115,9 +115,8 @@ public class CustomerServiceTest {
             CustomerProfile existingCustomer = customerService.addCustomer(
                     "John", "Doe", "john@example.com",
                     "1234567890", LocalDate.of(1990, 1, 1));
-
-
             String id = existingCustomer.getId();
+
             // When
             CustomerProfile updatedCustomer = customerService.editCustomer(id, "John", "Doe", "john@example.com",
                     "987654321");
