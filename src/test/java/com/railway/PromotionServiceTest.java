@@ -3,16 +3,22 @@ package com.railway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 
 import static com.railway.CouponCode.BIRTHDAY_15;
+import static com.railway.CouponCode.NEWS_5;
+import static com.railway.CouponCode.RAIL_10;
+import static com.railway.CouponCode.SAVE_5;
+import static com.railway.CouponCode.WELCOME_10;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.railway.CouponCode.WELCOME_10;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -76,8 +82,10 @@ public class PromotionServiceTest {
 
             @Test
             void shouldAcceptWhenPriceIsZero() {
-                assertDoesNotThrow(
-                        () -> promotionService.applyCoupon(new BigDecimal("5.00"), WELCOME_10, customer.getId(), true));
+                BigDecimal finalPrice = promotionService.applyCoupon(
+                        new BigDecimal("0.00"), WELCOME_10, customer.getId(), true);
+
+                assertEquals(new BigDecimal("0.00"), finalPrice);
             }
 
             @Test
@@ -96,6 +104,19 @@ public class PromotionServiceTest {
 
         @Nested
         class CouponCodeTests {
+            @ParameterizedTest
+            @CsvSource({
+                    "RAIL_10, 18.00",
+                    "SAVE_5, 19.00"
+            })
+            void shouldApplyCouponsWithoutAdditionalEligibility(
+                    CouponCode code, String expectedPrice) {
+                BigDecimal finalPrice = promotionService.applyCoupon(
+                        new BigDecimal("20.00"), code, customer.getId(), false);
+
+                assertEquals(new BigDecimal(expectedPrice), finalPrice);
+            }
+
             @Nested
             class WelcomeCodeTests {
                 @Test
@@ -185,6 +206,94 @@ public class PromotionServiceTest {
                             false));
                 }
             }
+
+            @Nested
+            class NewsletterCouponTests {
+                @Test
+                void shouldRejectIfCustomerIsNotSubscribedToNewsletter() {
+                    // Given
+                    CustomerProfile customer = customerService.addCustomer(
+                            "Maria", "Ivanova", "maria@example.com",
+                            "0888123456", LocalDate.of(2000, 6, 16));
+
+                    String id = customer.getId();
+
+                    assertThrows(IllegalArgumentException.class, () -> promotionService.applyCoupon(new BigDecimal("20.00"),
+                            NEWS_5,
+                            id,
+                            false));
+                }
+
+                @Test
+                void shouldApplyNewsletterCouponWhenCustomerIsSubscribed() {
+                    promotionService.setNewsletterSubscribed(customer.getId(), true);
+
+                    BigDecimal finalPrice = promotionService.applyCoupon(
+                            new BigDecimal("20.00"), NEWS_5, customer.getId(), false);
+
+                    assertEquals(new BigDecimal("19.00"), finalPrice);
+                }
+            }
+        }
+    }
+
+    @Nested
+    class ReapplyIssuedCouponTests {
+        @Test
+        void shouldReturnOriginalPriceWhenNoCouponWasIssued() {
+            BigDecimal price = new BigDecimal("20.00");
+
+            BigDecimal result = promotionService.reapplyIssuedCoupon(price, null);
+
+            assertEquals(price, result);
+        }
+
+        @Test
+        void shouldApplyIssuedCouponAndRoundToTwoDecimalPlaces() {
+            BigDecimal result = promotionService.reapplyIssuedCoupon(
+                    new BigDecimal("20.01"), SAVE_5);
+
+            assertEquals(new BigDecimal("19.01"), result);
+        }
+
+        @Test
+        void shouldRejectNullPrice() {
+            assertThrows(NullPointerException.class,
+                    () -> promotionService.reapplyIssuedCoupon(null, SAVE_5));
+        }
+
+        @Test
+        void shouldRejectNegativePrice() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> promotionService.reapplyIssuedCoupon(new BigDecimal("-0.01"), SAVE_5));
+        }
+    }
+
+    @Nested
+    class ParseCouponCodeTests {
+        @ParameterizedTest
+        @CsvSource({
+                "WELCOME10, WELCOME_10",
+                "BIRTHDAY15, BIRTHDAY_15",
+                "NEWS5, NEWS_5",
+                "RAIL10, RAIL_10",
+                "SAVE5, SAVE_5",
+                "  welcome_10  , WELCOME_10"
+        })
+        void shouldParseSupportedCouponCodes(String input, CouponCode expected) {
+            assertEquals(expected, promotionService.parseCouponCode(input));
+        }
+
+        @Test
+        void shouldReturnNullWhenCouponCodeIsNullOrBlank() {
+            assertNull(promotionService.parseCouponCode(null));
+            assertNull(promotionService.parseCouponCode("  "));
+        }
+
+        @Test
+        void shouldRejectUnknownCouponCode() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> promotionService.parseCouponCode("NOTACODE"));
         }
     }
 }
