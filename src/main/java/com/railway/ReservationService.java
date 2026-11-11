@@ -1,13 +1,17 @@
 package com.railway;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.ArrayList;
+import java.util.UUID;
 
 public class ReservationService {
+    private static final int BOOKING_REFERENCE_LENGTH = 8;
+
     private final RailwayService railwayService;
     private final PromotionService promotionService;
     private final Map<String, Booking> reservations = new LinkedHashMap<>();
@@ -24,35 +28,47 @@ public class ReservationService {
         this.promotionService = promotionService;
     }
 
-    public Booking createReservation(Train train, TicketType type, int age,
-                                     Railcard card, boolean travellingWithChild) {
-        Booking booking = railwayService.bookTicket(train, type, age, card, travellingWithChild);
-        reservations.put(booking.getReference(), booking);
-        return booking;
-    }
-
-    public Booking createReservationForCustomer(String customerId, Train train, TicketType type,
-                                                Passenger passenger, Railcard card,
-                                                boolean travellingWithChild, String couponCode) {
-        if (promotionService == null) {
-            throw new IllegalStateException("A PromotionService is required for customer coupons");
+    public Booking createReservation(String customerId, Train train, TicketType type,
+                                     Passenger passenger, Railcard card,
+                                     boolean travellingWithChild, String couponCode) {
+        CouponCode coupon = null;
+        if (couponCode != null && !couponCode.isBlank()) {
+            if (promotionService == null) {
+                throw new IllegalStateException("A PromotionService is required to validate coupons");
+            }
+            coupon = promotionService.parseCouponCode(couponCode);
         }
-        promotionService.requireCustomer(customerId);
-        CouponCode coupon = CouponCode.parse(couponCode);
-        Booking basicBooking = railwayService.bookTicket(train, type, passenger, card, travellingWithChild);
-        boolean firstBooking = !reservationCustomerIds.containsValue(customerId);
-        BigDecimal finalPrice = promotionService.applyCoupon(
-                basicBooking.getPrice(), coupon, customerId, firstBooking);
-        Booking completed = new Booking(basicBooking.getReference(), train, type,
-                finalPrice, BookingStatus.ACTIVE);
+        boolean customerLinked = customerId != null;
+        if (customerLinked) {
+            if (customerId.isBlank()) {
+                throw new IllegalArgumentException("Customer ID cannot be blank");
+            }
+            if (promotionService == null) {
+                throw new IllegalStateException("A PromotionService is required for customer reservations");
+            }
+            promotionService.requireCustomer(customerId);
+        } else if (coupon != null) {
+            throw new IllegalArgumentException("A customer is required to use a coupon");
+        }
 
-        reservations.put(completed.getReference(), completed);
-        reservationCustomerIds.put(completed.getReference(), customerId);
-        reservationPassengers.put(completed.getReference(), passenger);
+        BigDecimal price = railwayService.calculatePrice(
+                train, type, passenger, card, travellingWithChild);
         if (coupon != null) {
-            reservationCoupons.put(completed.getReference(), coupon);
+            boolean firstReservation = !reservationCustomerIds.containsValue(customerId);
+            price = promotionService.applyCoupon(price, coupon, customerId, firstReservation);
         }
-        return completed;
+
+        String reference = generateReference();
+        Booking booking = new Booking(reference, train, type, price, BookingStatus.ACTIVE);
+        reservations.put(reference, booking);
+        reservationPassengers.put(reference, passenger);
+        if (customerLinked) {
+            reservationCustomerIds.put(reference, customerId);
+        }
+        if (coupon != null) {
+            reservationCoupons.put(reference, coupon);
+        }
+        return booking;
     }
 
     public Booking viewReservation(String reference) {
@@ -96,32 +112,14 @@ public class ReservationService {
     }
 
     public Booking editReservation(String reference, Train newTrain, TicketType newType,
-                                   int age, Railcard card, boolean travellingWithChild) {
-        Booking oldBooking = requireActiveReservation(reference);
-        Passenger oldPassenger = reservationPassengers.get(reference);
-        if (oldPassenger == null) {
-            BigDecimal newPrice = railwayService.calculatePrice(
-                    newTrain, newType, age, card, travellingWithChild);
-            Booking updated = new Booking(reference, newTrain, newType, newPrice, BookingStatus.ACTIVE);
-            reservations.put(reference, updated);
-            return updated;
-        }
-        Passenger newPassenger = new Passenger(age, oldPassenger.getType(),
-                oldPassenger.isConcessionVerified());
-        return editPromotionalReservation(reference, newTrain, newType,
-                newPassenger, card, travellingWithChild);
-    }
-
-    public Booking editPromotionalReservation(String reference, Train newTrain, TicketType newType,
-                                              Passenger newPassenger, Railcard card,
-                                              boolean travellingWithChild) {
+                                   Passenger newPassenger, Railcard card,
+                                   boolean travellingWithChild) {
         requireActiveReservation(reference);
-        if (!reservationPassengers.containsKey(reference)) {
-            throw new IllegalArgumentException("Not a customer-linked reservation");
-        }
         BigDecimal price = railwayService.calculatePrice(
                 newTrain, newType, newPassenger, card, travellingWithChild);
-        price = promotionService.reapplyIssuedCoupon(price, reservationCoupons.get(reference));
+        if (reservationCoupons.containsKey(reference)) {
+            price = promotionService.reapplyIssuedCoupon(price, reservationCoupons.get(reference));
+        }
         Booking edited = new Booking(reference, newTrain, newType, price, BookingStatus.ACTIVE);
         reservations.put(reference, edited);
         reservationPassengers.put(reference, newPassenger);
@@ -142,5 +140,14 @@ public class ReservationService {
             throw new IllegalStateException("Reservation is already cancelled");
         }
         return booking;
+    }
+
+    private String generateReference() {
+        String reference;
+        do {
+            reference = "RB-" + UUID.randomUUID().toString()
+                    .substring(0, BOOKING_REFERENCE_LENGTH).toUpperCase(Locale.ROOT);
+        } while (reservations.containsKey(reference));
+        return reference;
     }
 }

@@ -5,8 +5,6 @@ import java.math.RoundingMode;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
 
 public class RailwayService {
     private static final LocalTime SAVER_START = LocalTime.of(9, 30);
@@ -25,7 +23,6 @@ public class RailwayService {
     private static final int SENIOR_AGE = 60;
     private static final int ROUND_TRIP_FACTOR = 2;
     private static final int PRICE_SCALE = 2;
-    private static final int BOOKING_REFERENCE_LENGTH = 8;
 
     private final List<Train> trains;
 
@@ -55,7 +52,7 @@ public class RailwayService {
                 matches.add(train);
             }
         }
-        return matches;
+        return List.copyOf(matches);
     }
 
     public BigDecimal calculatePrice(Train train, TicketType type, int age,
@@ -106,23 +103,4 @@ public class RailwayService {
                 .setScale(PRICE_SCALE, RoundingMode.HALF_UP);
     }
 
-    public Booking bookTicket(Train train, TicketType type, int age,
-                              Railcard card, boolean travellingWithChild) {
-        if (train == null) {
-            throw new IllegalArgumentException("Select a train first");
-        }
-        return bookTicket(train, type, new Passenger(age, PassengerType.ADULT, false),
-                card, travellingWithChild);
-    }
-
-    public Booking bookTicket(Train train, TicketType type, Passenger passenger,
-                              Railcard card, boolean travellingWithChild) {
-        if (train == null) {
-            throw new IllegalArgumentException("Select a train first");
-        }
-        BigDecimal price = calculatePrice(train, type, passenger, card, travellingWithChild);
-        String reference = "RB-" + UUID.randomUUID().toString()
-                .substring(0, BOOKING_REFERENCE_LENGTH).toUpperCase();
-        return new Booking(reference, train, type, price, BookingStatus.ACTIVE);
-    }
 }
