@@ -326,5 +326,80 @@ class RailwayServiceTest {
                 assertEquals(new BigDecimal("27.00"), calculatedPrice);
             }
         }
+
+        @Nested
+        class passengerConcessionTests {
+            @ParameterizedTest
+            @CsvSource({
+                    "ADULT, 30, false, 30.00",
+                    "CHILD, 10, false, 15.00",
+                    "STUDENT, 18, true, 15.00",
+                    "DISABILITY_ELIGIBLE, 30, true, 15.00"
+            })
+            void shouldApplyConcessionForEachPassengerType(
+                    PassengerType passengerType, int age, boolean concessionVerified,
+                    String expectedPrice) {
+                Train train = createTrain(8, 30);
+                Passenger passenger = new Passenger(age, passengerType, concessionVerified);
+
+                BigDecimal calculatedPrice = service.calculatePrice(
+                        train, ONE_WAY, passenger, NONE, false);
+
+                assertEquals(new BigDecimal(expectedPrice), calculatedPrice);
+            }
+
+            @Test
+            void shouldApplyChildDiscountForPassengerUnder14() {
+                // Given
+                Train train = createTrain(8, 30);
+
+                // When
+                BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                        service.calculatePrice(train, ONE_WAY, new Passenger(10, PassengerType.CHILD, false), NONE, false)
+                );
+
+                //Then
+                assertEquals(new BigDecimal("15.00"), calculatedPrice);
+            }
+
+            @Test
+            void shouldNotApplyChildDiscountForPassenger14OrOlder() {
+                // Given
+                Train train = createTrain(8, 30);
+
+                // When
+                BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                        service.calculatePrice(train, ONE_WAY, new Passenger(14, PassengerType.ADULT, false), NONE, false)
+                );
+
+                //Then
+                assertEquals(new BigDecimal("30.00"), calculatedPrice);
+            }
+
+            @Test
+            void shouldApplyStudentDiscountforStudents() {
+                // Given
+                Train train = createTrain(8, 30);
+
+                // When
+                BigDecimal calculatedPrice = assertDoesNotThrow(() ->
+                        service.calculatePrice(train, ONE_WAY, new Passenger(18, PassengerType.STUDENT, true), NONE, false)
+                );
+
+                //Then
+                assertEquals(new BigDecimal("15.00"), calculatedPrice);
+            }
+
+            @Test
+            void shouldRejectStudentDiscountforNonStudents() {
+                // Given
+                Train train = createTrain(8, 30);
+
+                // When & Then
+                assertThrows(IllegalArgumentException.class, () ->
+                        service.calculatePrice(train, ONE_WAY, new Passenger(18, PassengerType.STUDENT, false), NONE, false)
+                );
+            }
+        }
     }
 }
