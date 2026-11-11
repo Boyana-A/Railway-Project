@@ -2,7 +2,7 @@ package com.railway;
 
 import java.math.BigDecimal;
 
-public class Booking {
+public final class Booking {
     private final String reference;
     private final Train train;
     private final TicketType ticketType;
@@ -10,6 +10,11 @@ public class Booking {
     private final BookingStatus status;
     
     public Booking(String reference, Train train, TicketType ticketType, BigDecimal price, BookingStatus status) {
+        if (reference == null || reference.isBlank() || train == null || ticketType == null
+                || price == null || price.signum() < 0 || status == null) {
+            throw new IllegalArgumentException("Invalid booking details");
+        }
+
         this.reference = reference;
         this.train = train;
         this.ticketType = ticketType;
