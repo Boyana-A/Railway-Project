@@ -18,8 +18,6 @@ public class RailwayService {
     private static final BigDecimal CHILD_MULTIPLIER = new BigDecimal("0.50");
     private static final BigDecimal STUDENT_MULTIPLIER = new BigDecimal("0.50");
     private static final BigDecimal DISABILITY_MULTIPLIER = new BigDecimal("0.50");
-    private static final int MIN_AGE = 0;
-    private static final int MAX_AGE = 120;
     private static final int SENIOR_AGE = 60;
     private static final int ROUND_TRIP_FACTOR = 2;
     private static final int PRICE_SCALE = 2;
@@ -53,15 +51,6 @@ public class RailwayService {
             }
         }
         return List.copyOf(matches);
-    }
-
-    public BigDecimal calculatePrice(Train train, TicketType type, int age,
-                                     Railcard card, boolean travellingWithChild) {
-        if (train == null || type == null || card == null || age < MIN_AGE || age > MAX_AGE) {
-            throw new IllegalArgumentException("Invalid pricing input");
-        }
-        return calculatePrice(train, type, new Passenger(age, PassengerType.ADULT, false),
-                card, travellingWithChild);
     }
 
     public BigDecimal calculatePrice(Train train, TicketType type, Passenger passenger,

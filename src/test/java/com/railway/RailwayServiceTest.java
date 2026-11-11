@@ -28,6 +28,10 @@ class RailwayServiceTest {
         );
     }
 
+    private Passenger createAdultPassenger(int age) {
+        return new Passenger(age, PassengerType.ADULT, false);
+    }
+
     @BeforeEach
     void setUp() {
         service = RailwayService.sampleData();
@@ -116,7 +120,7 @@ class RailwayServiceTest {
             @Test
             void shouldRejectNullTrain() {
                 assertThrows(IllegalArgumentException.class, () ->
-                        service.calculatePrice(null, ONE_WAY, 33, NONE, false)
+                        service.calculatePrice(null, ONE_WAY, createAdultPassenger(30), NONE, false)
                 );
             }
 
@@ -127,7 +131,7 @@ class RailwayServiceTest {
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
-                        service.calculatePrice(train, null, 33, NONE, false)
+                        service.calculatePrice(train, null, createAdultPassenger(30), NONE, false)
                 );
             }
 
@@ -138,7 +142,18 @@ class RailwayServiceTest {
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
-                        service.calculatePrice(train, ONE_WAY, 33, null, false)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(30), null, false)
+                );
+            }
+
+            @Test
+            void shouldRejectNullPassenger() {
+                // Given
+                Train train = createTrain(8, 30);
+
+                // When & Then
+                assertThrows(IllegalArgumentException.class, () ->
+                        service.calculatePrice(train, ONE_WAY, null, NONE, false)
                 );
             }
 
@@ -149,7 +164,7 @@ class RailwayServiceTest {
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
-                        service.calculatePrice(train, ONE_WAY, -5, NONE, false)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(-5), NONE, false)
                 );
             }
 
@@ -160,7 +175,7 @@ class RailwayServiceTest {
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
-                        service.calculatePrice(train, ONE_WAY, 121, NONE, false)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(121), NONE, false)
                 );
             }
 
@@ -171,7 +186,7 @@ class RailwayServiceTest {
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 120, NONE, false)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(120), NONE, false)
                 );
 
                 // Then
@@ -188,7 +203,7 @@ class RailwayServiceTest {
 
                 // When & Then
                 assertThrows(IllegalArgumentException.class, () ->
-                        service.calculatePrice(train, ONE_WAY, 59, OVER_60, false)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(59), OVER_60, false)
                 );
             }
 
@@ -199,7 +214,7 @@ class RailwayServiceTest {
 
                 // When & Then
                 assertDoesNotThrow(() -> {
-                    service.calculatePrice(train, ONE_WAY, 60, OVER_60, false);
+                    service.calculatePrice(train, ONE_WAY, createAdultPassenger(60), OVER_60, false);
                 });
             }
 
@@ -210,7 +225,7 @@ class RailwayServiceTest {
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ROUND_TRIP, 30, NONE, false)
+                        service.calculatePrice(train, ROUND_TRIP, createAdultPassenger(30), NONE, false)
                 );
 
                 // Then
@@ -242,7 +257,7 @@ class RailwayServiceTest {
 
                 // When
                 BigDecimal calculatedPrice = service.calculatePrice(
-                        train, ONE_WAY, 30, NONE, false
+                        train, ONE_WAY, createAdultPassenger(30), NONE, false
                 );
 
                 // Then
@@ -262,7 +277,7 @@ class RailwayServiceTest {
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 65, OVER_60, false)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(65), OVER_60, false)
                 );
 
                 //Then
@@ -276,7 +291,7 @@ class RailwayServiceTest {
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 40, FAMILY, true)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(40), FAMILY, true)
                 );
 
                 //Then
@@ -290,7 +305,7 @@ class RailwayServiceTest {
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 40, FAMILY, false)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(40), FAMILY, false)
                 );
 
                 //Then
@@ -304,7 +319,7 @@ class RailwayServiceTest {
 
                 // When
                 BigDecimal calculatedPrice = assertDoesNotThrow(() ->
-                        service.calculatePrice(train, ONE_WAY, 40, NONE, true)
+                        service.calculatePrice(train, ONE_WAY, createAdultPassenger(40), NONE, true)
                 );
 
                 //Then
