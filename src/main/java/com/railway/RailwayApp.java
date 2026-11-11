@@ -7,12 +7,13 @@ import java.util.List;
 
 public class RailwayApp extends JFrame {
     private final RailwayService service = RailwayService.sampleData();
+    private final ReservationService reservationService = new ReservationService(service);
     private final JTextField destination = new JTextField("Plovdiv", 14);
     private final JTextField earliest = new JTextField("09:30", 6);
     private final JSpinner age = new JSpinner(new SpinnerNumberModel(30, 0, 120, 1));
     private final JComboBox<TicketType> ticketType = new JComboBox<>(TicketType.values());
     private final JComboBox<Railcard> railcard = new JComboBox<>(Railcard.values());
-    private final JCheckBox withChild = new JCheckBox("Travelling with child under 16");
+    private final JCheckBox withChild = new JCheckBox("Travelling with child under 14");
     private final DefaultListModel<Train> listModel = new DefaultListModel<>();
     private final JList<Train> trainList = new JList<>(listModel);
 
@@ -49,9 +50,10 @@ public class RailwayApp extends JFrame {
 
     private void book() {
         try {
-            Booking booking = service.bookTicket(trainList.getSelectedValue(),
-                (TicketType) ticketType.getSelectedItem(), (Integer) age.getValue(),
-                (Railcard) railcard.getSelectedItem(), withChild.isSelected());
+            Booking booking = reservationService.createReservation(null, trainList.getSelectedValue(),
+                (TicketType) ticketType.getSelectedItem(),
+                new Passenger((Integer) age.getValue(), PassengerType.ADULT, false),
+                (Railcard) railcard.getSelectedItem(), withChild.isSelected(), null);
             showMessage("Booking confirmed!\nReference: " + booking.getReference()
                 + "\nTrain: " + booking.getTrain() + "\nTotal: " + booking.getPrice() + " BGN");
         } catch (RuntimeException ex) { showMessage("Booking failed: " + ex.getMessage()); }
