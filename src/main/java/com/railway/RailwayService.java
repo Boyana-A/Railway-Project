@@ -39,6 +39,10 @@ public class RailwayService {
         ));
     }
 
+    public List<Train> getTrains() {
+        return trains;
+    }
+
     public List<Train> searchTrains(String destination, LocalTime earliestTime) {
         if (destination == null || destination.isBlank() || earliestTime == null) {
             throw new IllegalArgumentException("Destination and time are required");
