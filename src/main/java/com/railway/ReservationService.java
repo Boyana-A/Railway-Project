@@ -18,6 +18,8 @@ public class ReservationService {
     private final Map<String, String> reservationCustomerIds = new LinkedHashMap<>();
     private final Map<String, Passenger> reservationPassengers = new LinkedHashMap<>();
     private final Map<String, CouponCode> reservationCoupons = new LinkedHashMap<>();
+    private final Map<String, Railcard> reservationRailcards = new LinkedHashMap<>();
+    private final Map<String, Boolean> reservationChildTravel = new LinkedHashMap<>();
 
     public ReservationService(RailwayService railwayService) {
         this(railwayService, null);
@@ -62,6 +64,8 @@ public class ReservationService {
         Booking booking = new Booking(reference, train, type, price, BookingStatus.ACTIVE);
         reservations.put(reference, booking);
         reservationPassengers.put(reference, passenger);
+        reservationRailcards.put(reference, card);
+        reservationChildTravel.put(reference, travellingWithChild);
         if (customerLinked) {
             reservationCustomerIds.put(reference, customerId);
         }
@@ -106,6 +110,16 @@ public class ReservationService {
         return passenger;
     }
 
+    public Railcard viewRailcard(String reference) {
+        viewReservation(reference);
+        return reservationRailcards.get(reference);
+    }
+
+    public boolean viewTravellingWithChild(String reference) {
+        viewReservation(reference);
+        return Boolean.TRUE.equals(reservationChildTravel.get(reference));
+    }
+
     public CouponCode viewCoupon(String reference) {
         viewReservation(reference);
         return reservationCoupons.get(reference); // null means no coupon.
@@ -123,6 +137,8 @@ public class ReservationService {
         Booking edited = new Booking(reference, newTrain, newType, price, BookingStatus.ACTIVE);
         reservations.put(reference, edited);
         reservationPassengers.put(reference, newPassenger);
+        reservationRailcards.put(reference, card);
+        reservationChildTravel.put(reference, travellingWithChild);
         return edited;
     }
 
