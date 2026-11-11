@@ -24,10 +24,12 @@ public enum CouponCode {
         if (input == null || input.isBlank()) {
             return null;
         }
-        try {
-            return CouponCode.valueOf(input.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException ex) {
-            throw new IllegalArgumentException("Unknown coupon code: " + input, ex);
+        String normalized = input.trim().toUpperCase(Locale.ROOT).replace("_", "");
+        for (CouponCode coupon : values()) {
+            if (coupon.name().replace("_", "").equals(normalized)) {
+                return coupon;
+            }
         }
+        throw new IllegalArgumentException("Unknown coupon code: " + input);
     }
 }
