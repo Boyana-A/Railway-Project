@@ -23,6 +23,10 @@ public class PromotionService {
         return customers.viewCustomer(customerId);
     }
 
+    CouponCode parseCouponCode(String code) {
+        return CouponCode.parse(code);
+    }
+
     public void setNewsletterSubscribed(String customerId, boolean subscribed) {
         requireCustomer(customerId);
         if (subscribed) {
@@ -70,8 +74,11 @@ public class PromotionService {
         return reapplyIssuedCoupon(price, code);
     }
 
-    public BigDecimal reapplyIssuedCoupon(BigDecimal price, CouponCode code) {
+    BigDecimal reapplyIssuedCoupon(BigDecimal price, CouponCode code) {
         Objects.requireNonNull(price, "price");
+        if (price.signum() < 0) {
+            throw new IllegalArgumentException("Invalid ticket price");
+        }
         return code == null ? price : price.multiply(code.getMultiplier())
                 .setScale(PRICE_SCALE, RoundingMode.HALF_UP);
     }
