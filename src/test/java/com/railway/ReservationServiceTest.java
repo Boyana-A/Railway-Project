@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -11,8 +12,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -337,6 +340,71 @@ class ReservationServiceTest {
             // When & Then
             assertThrows(IllegalArgumentException.class,
                     () -> reservationService.viewPassenger(unknownReference));
+        }
+
+        @Test
+        void shouldRejectPassengerLookupWhenPassengerRecordIsMissing() throws ReflectiveOperationException {
+            // Given
+            Booking booking = createStandaloneReservation();
+            Field passengerMapField =
+                    ReservationService.class.getDeclaredField("reservationPassengers");
+            passengerMapField.setAccessible(true);
+            Map<?, ?> passengerMap = (Map<?, ?>) passengerMapField.get(reservationService);
+            passengerMap.remove(booking.getReference());
+
+            // When & Then
+            assertThrows(IllegalArgumentException.class,
+                    () -> reservationService.viewPassenger(booking.getReference()));
+        }
+
+        @Test
+        void shouldReturnRailcardStoredForReservation() {
+            // Given
+            Booking booking = reservationService.createReservation(null, train,
+                    TicketType.ONE_WAY, createAdultPassenger(), Railcard.FAMILY, true, null);
+
+            // When
+            Railcard railcard = reservationService.viewRailcard(booking.getReference());
+
+            // Then
+            assertEquals(Railcard.FAMILY, railcard);
+        }
+
+        @Test
+        void shouldRejectRailcardLookupForUnknownReservation() {
+            // Given
+            String unknownReference = "unknown";
+
+            // When & Then
+            assertThrows(IllegalArgumentException.class,
+                    () -> reservationService.viewRailcard(unknownReference));
+        }
+
+        @Test
+        void shouldReturnWhetherReservationIncludesChildTravel() {
+            // Given
+            Booking withChild = reservationService.createReservation(null, train,
+                    TicketType.ONE_WAY, createAdultPassenger(), Railcard.FAMILY, true, null);
+            Booking withoutChild = createStandaloneReservation();
+
+            // When
+            boolean childIncluded = reservationService.viewTravellingWithChild(withChild.getReference());
+            boolean childNotIncluded =
+                    reservationService.viewTravellingWithChild(withoutChild.getReference());
+
+            // Then
+            assertTrue(childIncluded);
+            assertFalse(childNotIncluded);
+        }
+
+        @Test
+        void shouldRejectChildTravelLookupForUnknownReservation() {
+            // Given
+            String unknownReference = "unknown";
+
+            // When & Then
+            assertThrows(IllegalArgumentException.class,
+                    () -> reservationService.viewTravellingWithChild(unknownReference));
         }
 
         @Test
