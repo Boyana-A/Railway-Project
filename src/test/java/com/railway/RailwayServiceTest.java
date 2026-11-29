@@ -244,7 +244,10 @@ class RailwayServiceTest {
                     "16:00, 30.00",
                     "19:29, 30.00",
                     "19:30, 28.50",
-                    "20:00, 28.50"
+                    "20:00, 28.50",
+                    "09:31, 28.50",
+                    "16:01, 30.00",
+                    "19:31, 28.50",
             })
             void shouldCalculateCorrectPriceBasedOnDepartureTime(
                     String departureTime, String expectedPrice) {
